@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Comercial Adamo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            adamo: {
+              cyan: '#00D2E6',
+              violet: '#B44CE0',
+              amber: '#FF9900',
+              purple: '#4B1F7A',
+              purpleDark: '#2E114D',
+              bg: '#F6F5FA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F6F5FA;
+      color: #1A1226;
+    }
+    .adamo-gradient {
+      background: linear-gradient(90deg, #00D2E6 0%, #B44CE0 52%, #FF9900 100%);
+    }
+    .adamo-card-active {
+      border-color: #4B1F7A !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7F2FF 100%) !important;
+      box-shadow: 0 10px 24px -10px rgba(75, 31, 122, 0.35);
+    }
+    .adamo-btn-active {
+      background: linear-gradient(90deg, #00D2E6 0%, #B44CE0 55%, #FF9900 100%) !important;
+      color: #FFFFFF !important;
+      border-color: transparent !important;
+      box-shadow: 0 6px 16px -6px rgba(75, 31, 122, 0.45);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-in {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased pb-8">
+
+  <!-- CABECERA OFICIAL ADAMO -->
+  <header class="adamo-gradient text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 w-full sm:w-auto justify-between sm:justify-start">
+        <div class="flex items-center gap-3">
+          <!-- Logo SVG inline Adamo -->
+          <div class="bg-black/20 backdrop-blur-sm border border-white/30 rounded-2xl px-3.5 py-1.5 flex items-center gap-2.5 shrink-0">
+            <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Emblema fibra Adamo">
+              <path d="M6 28L18 7L30 28" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12.5 22.5C15.5 19.5 20.5 19.5 23.5 22.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="18" cy="26.5" r="2.3" fill="#FFFFFF"/>
+            </svg>
+            <div class="leading-none">
+              <svg width="96" height="28" viewBox="0 0 155 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Adamo">
+                <text x="0" y="29" font-family="'Inter', sans-serif" font-weight="800" font-size="33" letter-spacing="-1.2" fill="#FFFFFF">adamo</text>
+                <text x="1" y="41" font-family="'Inter', sans-serif" font-weight="500" font-size="11.5" letter-spacing="0.2" fill="#FFFFFF" opacity="0.95">Fibra � M�vil � Fijo</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="border-l border-white/30 pl-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Calculadora Comercial Adamo</h1>
+              <span class="px-2 py-0.5 rounded-full bg-adamo-purpleDark/80 text-white text-[10px] font-bold uppercase tracking-wide">�Ya Confirmada!</span>
+            </div>
+            <p class="mt-0.5 text-[10px] sm:text-[11px] font-extrabold tracking-wide text-white/95">
+              DEVELOPER: Felix Aiquipa - CENTROS EXTERNOS
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="resetCalculator()"
+        class="px-3.5 py-2 rounded-xl bg-adamo-purpleDark/80 hover:bg-adamo-purple text-white text-xs font-bold border border-white/25 transition shrink-0 cursor-pointer"
+      >
+        Reiniciar cotizaci�n
+      </button>
+
+      <!-- Selector de R�gimen Fiscal (IVA 21% / IGIC 7% Canarias) -->
+      <div class="flex items-center bg-black/30 p-1 rounded-xl border border-white/25 shrink-0" role="group" aria-label="R�gimen fiscal">
+        <button
+          id="tax-iva"
+          type="button"
+          onclick="setTaxMode('IVA')"
+          class="px-3 py-1.5 rounded-lg text-xs font-black bg-white text-adamo-purpleDark shadow-sm transition cursor-pointer"
+        >
+          IVA (21%)
+        </button>
+        <button
+          id="tax-igic"
+          type="button"
+          onclick="setTaxMode('IGIC')"
+          class="px-3 py-1.5 rounded-lg text-xs font-black text-white/90 hover:text-white transition cursor-pointer"
+        >
+          IGIC (7% Canarias)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex-1 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUMNA IZQUIERDA (8/12) -->
+      <div class="lg:col-span-8 space-y-5">
+
+        <!-- PASO 1: PACKS BASE ADAMO -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-adamo-purple flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full adamo-gradient text-white flex items-center justify-center text-xs font-black">1</span>
+              Selecciona el Pack Base de Fibra 1GB
+            </h2>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-purple-50 text-adamo-purple border border-purple-200">
+              CON IVA arriba %u2022 SIN IVA abajo
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Pack 1: Fibra 1GB + 1 L�nea Ilimitada (Cerrado) -->
+            <button
+              type="button"
+              id="pack-1line"
+              onclick="selectPack('1line')"
+              class="adamo-card-active text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-adamo-purple text-white text-[10px] font-extrabold uppercase">Oferta Cerrada</span>
+                  <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">Sin l�neas extra</span>
+                </div>
+                <div class="text-base font-black text-adamo-purpleDark">Fibra 1GB + 1 L�nea Ilimitada</div>
+                <ul class="mt-2 space-y-1 text-xs text-slate-600">
+                  <li>%u2022 Incluye coste de instalaci�n</li>
+                  <li>%u2022 NO permite a�adir 2�, 3�, 4� o 5� l�nea m�vil</li>
+                </ul>
+              </div>
+              <div class="mt-4 pt-3 border-t border-purple-100 grid grid-cols-2 gap-2">
+                <div class="bg-slate-50 rounded-xl p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">1er mes</div>
+                  <div id="p1-m1-tax" class="text-xl font-black text-adamo-purpleDark leading-tight">41,10 %u20AC</div>
+                  <div id="p1-m1-base" class="text-[11px] text-slate-500">33,97 %u20AC sin imp.</div>
+                </div>
+                <div class="bg-purple-50/70 rounded-xl p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-adamo-purple">2.� mes+</div>
+                  <div id="p1-m2-tax" class="text-xl font-black text-adamo-purple leading-tight">29,00 %u20AC</div>
+                  <div id="p1-m2-base" class="text-[11px] text-slate-500">23,97 %u20AC sin imp.</div>
+                </div>
+              </div>
+            </button>
+
+            <!-- Pack 2: Fibra 1GB + 2 L�neas Ilimitadas (Ampliable) -->
+            <button
+              type="button"
+              id="pack-2lines"
+              onclick="selectPack('2lines')"
+              class="text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-adamo-purple/50 bg-white transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-800 text-[10px] font-extrabold uppercase">Ampliable</span>
+                  <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">3� a 5� (+7 %u20AC)</span>
+                </div>
+                <div class="text-base font-black text-adamo-purpleDark">Fibra 1GB + 2 L�neas Ilimitadas</div>
+                <ul class="mt-2 space-y-1 text-xs text-slate-600">
+                  <li>%u2022 Incluye coste de instalaci�n</li>
+                  <li>%u2022 Permite a�adir de 3� a 5� l�nea (+7 %u20AC/l�nea)</li>
+                </ul>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
+                <div class="bg-slate-50 rounded-xl p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">1er mes</div>
+                  <div id="p2-m1-tax" class="text-xl font-black text-adamo-purpleDark leading-tight">47,10 %u20AC</div>
+                  <div id="p2-m1-base" class="text-[11px] text-slate-500">38,93 %u20AC sin imp.</div>
+                </div>
+                <div class="bg-purple-50/70 rounded-xl p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-adamo-purple">2.� mes+</div>
+                  <div id="p2-m2-tax" class="text-xl font-black text-adamo-purple leading-tight">35,00 %u20AC</div>
+                  <div id="p2-m2-base" class="text-[11px] text-slate-500">28,93 %u20AC sin imp.</div>
+                </div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- PASO 2: L�NEAS ADICIONALES Y FIJO -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-adamo-purple flex items-center gap-2 mb-4">
+            <span class="w-6 h-6 rounded-full adamo-gradient text-white flex items-center justify-center text-xs font-black">2</span>
+            L�neas Adicionales y L�nea Fija
+          </h2>
+
+          <div class="space-y-4">
+            <!-- Selector r�pido 0, 1, 2, 3 l�neas (3� a 5�) -->
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">L�neas adicionales (3� a 5� l�nea m�vil)</div>
+                  <div id="extra-line-price-info" class="text-xs text-slate-500">
+                    <strong class="text-adamo-purpleDark">7,00 %u20AC</strong> CON IVA c/u <span class="text-slate-400">%u2022 5,79 %u20AC sin imp. c/u</span>
+                  </div>
+                </div>
+                <span id="lines-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+                  Bloqueado en Pack 1 L�nea
+                </span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" id="btn-extra-0" onclick="setExtraLines(0)" class="adamo-btn-active py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-extrabold transition">0 l�neas</button>
+                <button type="button" id="btn-extra-1" onclick="setExtraLines(1)" class="py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition">+1 (3�)</button>
+                <button type="button" id="btn-extra-2" onclick="setExtraLines(2)" class="py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition">+2 (3�-4�)</button>
+                <button type="button" id="btn-extra-3" onclick="setExtraLines(3)" class="py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition">+3 (3�-5�)</button>
+              </div>
+
+              <div id="lines-lock-msg" class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                <strong>Oferta cerrada:</strong> El pack <em>Fibra 1GB + 1 L�nea Ilimitada</em> NO permite a�adir l�neas adicionales (ni 2�, 3�, 4� o 5�). Cambia a <strong>Fibra 1GB + 2 L�neas Ilimitadas</strong> para habilitarlas.
+              </div>
+            </div>
+
+            <!-- Opci�n de L�nea Fija -->
+            <label class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white cursor-pointer hover:border-adamo-purple/50 transition">
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Opci�n de L�nea Fija</div>
+                <div id="fijo-tax" class="text-lg font-black text-adamo-purpleDark leading-tight mt-0.5">+7,00 %u20AC <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-100 text-adamo-purple">CON IVA</span></div>
+                <div id="fijo-base" class="text-xs text-slate-500">+5,79 %u20AC sin imp. / mes</div>
+              </div>
+              <div class="relative inline-flex items-center">
+                <input type="checkbox" id="chk-fijo" onchange="updateUI()" class="sr-only peer" />
+                <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-adamo-purple"></div>
+              </div>
+            </label>
+
+            <!-- Cuota de instalaci�n 1er mes (simulaci�n opcional) -->
+            <label class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-adamo-purple/40 transition">
+              <div class="pr-3">
+                <div class="font-bold text-slate-900 text-sm">Simular cargo extra cuota de instalaci�n (1er mes)</div>
+                <div id="inst-tax" class="text-lg font-black text-adamo-purpleDark leading-tight mt-0.5">+12,10 %u20AC <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">CON IVA</span></div>
+                <div id="inst-base" class="text-xs text-slate-500">+10,00 %u20AC sin imp. %u2022 <span class="italic">En el flyer ambos packs ya incluyen instalaci�n</span></div>
+              </div>
+              <div class="relative inline-flex items-center shrink-0">
+                <input type="checkbox" id="chk-instalacion" onchange="updateUI()" class="sr-only peer" />
+                <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-adamo-purple"></div>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- PASO 3: OPCIONES DE TV -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-adamo-purple flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full adamo-gradient text-white flex items-center justify-center text-xs font-black">3</span>
+              Opciones de TV Adamo
+            </h2>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-adamo-purple cursor-pointer bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
+              <input type="checkbox" id="chk-tv-promo" checked onchange="updateUI()" class="rounded accent-adamo-purple" />
+              Aplicar promo 3 meses gratis en TV Max
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" id="tv-none" onclick="setTv('none')" class="text-left p-4 rounded-2xl border-2 border-slate-200 bg-white transition">
+              <div class="font-extrabold text-sm text-slate-900">Sin TV</div>
+              <div class="text-xs text-slate-500 mt-1">Solo fibra y m�vil</div>
+              <div class="mt-3 text-xl font-black text-slate-800">0,00 %u20AC</div>
+              <div class="text-[11px] text-slate-400">0,00 %u20AC sin imp.</div>
+            </button>
+
+            <button type="button" id="tv-basica" onclick="setTv('basica')" class="text-left p-4 rounded-2xl border-2 border-slate-200 bg-white transition">
+              <div class="font-extrabold text-sm text-adamo-purpleDark">TV B�sica</div>
+              <div class="text-xs text-slate-500 mt-1">120 canales � 2 dispositivos</div>
+              <div id="tv-basica-tax" class="mt-3 text-xl font-black text-adamo-purple">+3,00 %u20AC</div>
+              <div id="tv-basica-base" class="text-[11px] text-slate-400">+2,48 %u20AC sin imp. / mes</div>
+            </button>
+
+            <button type="button" id="tv-max" onclick="setTv('max')" class="text-left p-4 rounded-2xl border-2 border-slate-200 bg-white transition">
+              <div class="flex items-center justify-between gap-1">
+                <div class="font-extrabold text-sm text-adamo-purpleDark">TV Max</div>
+                <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black uppercase">3m gratis</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1">130 canales � 2 dispositivos</div>
+              <div id="tv-max-tax" class="mt-3 text-xl font-black text-adamo-purple">+7,00 %u20AC</div>
+              <div id="tv-max-base" class="text-[11px] text-slate-400">+5,79 %u20AC sin imp. / mes</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- AVISOS IMPORTANTES DEL FLYER -->
+        <section class="bg-adamo-purpleDark text-white rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-adamo-cyan mb-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+            �Importante! Normativa Comercial Adamo
+          </div>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-white/90">
+            <li>%u2022 <strong>Verificar la cobertura</strong> antes de ofrecer a trav�s del CRM.</li>
+            <li>%u2022 <strong>NO se pueden contratar terminales</strong> ni antes ni despu�s de la contrataci�n.</li>
+          </ul>
+        </section>
+
+      </div>
+
+      <!-- COLUMNA DERECHA: RESUMEN STICKY (4/12) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="bg-white rounded-2xl shadow-lg border border-purple-100 overflow-hidden">
+          <div class="adamo-gradient text-white px-5 py-4">
+            <span id="summary-pack-name" class="text-xs text-white/90 font-medium">Fibra 1GB + 1 L�nea Ilimitada</span>
+            <span id="summary-tax-pill" class="ml-2 px-2 py-0.5 rounded-full bg-black/25 text-[10px] font-extrabold uppercase">IVA (21%)</span>
+          </div>
+
+          <div class="p-5">
+            <ul id="summary-list" class="space-y-2.5 text-sm border-b border-slate-100 pb-4 mb-4"></ul>
+
+            <div class="space-y-3">
+              <!-- Total 1er mes -->
+              <div class="rounded-2xl p-4 bg-purple-50 border border-purple-200/80">
+                <div id="label-m1-tax" class="text-[11px] font-extrabold uppercase tracking-wider text-adamo-purple">Total 1er Mes (CON IVA 21%)</div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <span id="total-m1-iva" class="text-3xl font-black text-adamo-purpleDark">41,10 %u20AC</span>
+                  <span class="text-xs font-semibold text-slate-500">/mes</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">
+                  Sin impuesto: <span id="total-m1-sin" class="font-bold text-slate-700">33,97 %u20AC</span> /mes
+                </div>
+              </div>
+
+              <!-- Total 2.� mes en adelante -->
+              <div class="rounded-2xl p-4 bg-slate-900 text-white">
+                <div id="label-m2-tax" class="text-[11px] font-extrabold uppercase tracking-wider text-adamo-cyan">2.� Mes en Adelante (CON IVA 21%)</div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <span id="total-m2-iva" class="text-2xl font-black text-white">29,00 %u20AC</span>
+                  <span class="text-xs font-semibold text-white/70">/mes</span>
+                </div>
+                <div class="text-xs text-white/75 mt-1">
+                  Sin impuesto: <span id="total-m2-sin" class="font-bold text-white">23,97 %u20AC</span> /mes
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="copyWhatsApp()"
+              class="mt-5 w-full py-3.5 px-4 rounded-xl adamo-gradient text-white font-extrabold text-sm shadow-md hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M20.52 3.48A11.87 11.87 0 0012.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 005.72 1.46h.01c6.55 0 11.88-5.33 11.88-11.89 0-3.17-1.24-6.16-3.42-8.43zm-8.47 18.3h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 11.86 0 01-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.89 7c0 5.45-4.44 9.88-9.88 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+              </svg>
+              Copiar presupuesto WhatsApp
+            </button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- PIE DE P�GINA -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-5 border-t border-purple-200/70 w-full">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="font-semibold text-adamo-purpleDark">
+        Calculadora Comercial Adamo %u2022 Fibra � M�vil � Fijo
+      </div>
+      <div class="px-3.5 py-1.5 rounded-full bg-white border border-purple-100 shadow-sm text-[11px] font-extrabold tracking-wide text-adamo-purpleDark">
+        DEVELOPER: Felix Aiquipa - CENTROS EXTERNOS
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-adamo-purpleDark text-white px-5 py-3 rounded-full shadow-2xl text-sm font-bold flex items-center gap-2 z-50 hidden">
+    <span class="w-5 h-5 rounded-full bg-adamo-cyan text-slate-950 flex items-center justify-center text-xs font-black">%u2713</span>
+    <span id="toast-text">�Copiado!</span>
+  </div>
+
+  <script>
+    const IVA = 1.21;
+    const IGIC = 1.07;
+
+    function toBase(ref21) {
+      return Number(ref21) / IVA;
+    }
+
+    function applyTax(base) {
+      return Number(base) * (state.taxMode === 'IGIC' ? IGIC : IVA);
+    }
+
+    function getTaxLabel(short = false) {
+      if (state.taxMode === 'IGIC') return short ? 'IGIC' : 'IGIC (7%)';
+      return short ? 'IVA' : 'IVA (21%)';
+    }
+
+    function fmt(val) {
+      return Number(val).toFixed(2).replace('.', ',') + ' %u20AC';
+    }
+
+    const PACKS = {
+      '1line': {
+        name: 'Fibra 1GB + 1 L�nea Ilimitada',
+        allowsExtraLines: false,
+        m1IVA: 41.10,
+        m2IVA: 29.00
+      },
+      '2lines': {
+        name: 'Fibra 1GB + 2 L�neas Ilimitadas',
+        allowsExtraLines: true,
+        m1IVA: 47.10,
+        m2IVA: 35.00
+      }
+    };
+
+    const TV_OPTIONS = {
+      none: { label: 'Sin TV', priceIVA: 0 },
+      basica: { label: 'TV B�sica (120 canales � 2 disp.)', priceIVA: 3.00 },
+      max: { label: 'TV Max (130 canales � 2 disp.)', priceIVA: 7.00 }
+    };
+
+    const state = {
+      taxMode: 'IVA',
+      pack: '1line',
+      extraLines: 0,
+      tv: 'none'
+    };
+
+    function setTaxMode(mode) {
+      state.taxMode = mode;
+      const btnIva = document.getElementById('tax-iva');
+      const btnIgic = document.getElementById('tax-igic');
+      if (btnIva && btnIgic) {
+        btnIva.className = mode === 'IVA'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-white text-adamo-purpleDark shadow-sm transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-black text-white/90 hover:text-white transition cursor-pointer';
+        btnIgic.className = mode === 'IGIC'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-white text-adamo-purpleDark shadow-sm transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-black text-white/90 hover:text-white transition cursor-pointer';
+      }
+      updateUI();
+    }
+
+    function selectPack(packId) {
+      state.pack = packId;
+      if (!PACKS[packId].allowsExtraLines) {
+        state.extraLines = 0;
+      }
+      updateUI();
+    }
+
+    function setExtraLines(count) {
+      if (!PACKS[state.pack].allowsExtraLines) {
+        showToast('Oferta cerrada: no permite l�neas adicionales');
+        return;
+      }
+      state.extraLines = count;
+      updateUI();
+    }
+
+    function setTv(tvId) {
+      state.tv = tvId;
+      updateUI();
+    }
+
+    function resetCalculator() {
+      state.pack = '1line';
+      state.extraLines = 0;
+      state.tv = 'none';
+      document.getElementById('chk-fijo').checked = false;
+      document.getElementById('chk-instalacion').checked = false;
+      document.getElementById('chk-tv-promo').checked = true;
+      updateUI();
+      showToast('Cotizaci�n reiniciada');
+    }
+
+    function updateUI() {
+      const pack = PACKS[state.pack];
+      const fijo = document.getElementById('chk-fijo').checked;
+      const instExtra = document.getElementById('chk-instalacion').checked;
+      const tvPromo = document.getElementById('chk-tv-promo').checked;
+      const taxLabel = getTaxLabel(false);
+      const shortTax = getTaxLabel(true);
+      const rate = state.taxMode === 'IGIC' ? IGIC : IVA;
+
+      // Etiquetas de r�gimen fiscal
+      const pill = document.getElementById('summary-tax-pill');
+      if (pill) pill.textContent = taxLabel;
+      document.getElementById('label-m1-tax').textContent = `Total 1er Mes (CON ${taxLabel})`;
+      document.getElementById('label-m2-tax').textContent = `2.� Mes en Adelante (CON ${taxLabel})`;
+
+      // Recalcular precios de Packs Base (retracci�n / 1.21 -> * rate)
+      const p1m1Base = toBase(PACKS['1line'].m1IVA);
+      const p1m2Base = toBase(PACKS['1line'].m2IVA);
+      document.getElementById('p1-m1-tax').textContent = fmt(applyTax(p1m1Base));
+      document.getElementById('p1-m1-base').textContent = `${fmt(p1m1Base)} sin imp.`;
+      document.getElementById('p1-m2-tax').textContent = fmt(applyTax(p1m2Base));
+      document.getElementById('p1-m2-base').textContent = `${fmt(p1m2Base)} sin imp.`;
+
+      const p2m1Base = toBase(PACKS['2lines'].m1IVA);
+      const p2m2Base = toBase(PACKS['2lines'].m2IVA);
+      document.getElementById('p2-m1-tax').textContent = fmt(applyTax(p2m1Base));
+      document.getElementById('p2-m1-base').textContent = `${fmt(p2m1Base)} sin imp.`;
+      document.getElementById('p2-m2-tax').textContent = fmt(applyTax(p2m2Base));
+      document.getElementById('p2-m2-base').textContent = `${fmt(p2m2Base)} sin imp.`;
+
+      // Recalcular adicionales y TV
+      const line7Base = toBase(7.00);
+      document.getElementById('extra-line-price-info').innerHTML =
+        `<strong class="text-adamo-purpleDark">${fmt(applyTax(line7Base))}</strong> CON ${shortTax} c/u <span class="text-slate-400">%u2022 ${fmt(line7Base)} sin imp. c/u</span>`;
+
+      document.getElementById('fijo-tax').innerHTML =
+        `+${fmt(applyTax(line7Base))} <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-100 text-adamo-purple">CON ${shortTax}</span>`;
+      document.getElementById('fijo-base').textContent = `+${fmt(line7Base)} sin imp. / mes`;
+
+      const instBase = toBase(12.10);
+      document.getElementById('inst-tax').innerHTML =
+        `+${fmt(applyTax(instBase))} <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">CON ${shortTax}</span>`;
+      document.getElementById('inst-base').innerHTML =
+        `+${fmt(instBase)} sin imp. %u2022 <span class="italic">En el flyer ambos packs ya incluyen instalaci�n</span>`;
+
+      const tvBasicaBase = toBase(TV_OPTIONS.basica.priceIVA);
+      const tvMaxBase = toBase(TV_OPTIONS.max.priceIVA);
+      document.getElementById('tv-basica-tax').textContent = `+${fmt(applyTax(tvBasicaBase))}`;
+      document.getElementById('tv-basica-base').textContent = `+${fmt(tvBasicaBase)} sin imp. / mes`;
+      document.getElementById('tv-max-tax').textContent = `+${fmt(applyTax(tvMaxBase))}`;
+      document.getElementById('tv-max-base').textContent = `+${fmt(tvMaxBase)} sin imp. / mes`;
+
+      // Estilos packs
+      document.getElementById('pack-1line').className =
+        (state.pack === '1line' ? 'adamo-card-active ' : 'border-slate-200 hover:border-adamo-purple/50 bg-white ') +
+        'text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between';
+      document.getElementById('pack-2lines').className =
+        (state.pack === '2lines' ? 'adamo-card-active ' : 'border-slate-200 hover:border-adamo-purple/50 bg-white ') +
+        'text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between';
+
+      // Botones l�neas extra y bloqueo
+      const badge = document.getElementById('lines-badge');
+      const lockMsg = document.getElementById('lines-lock-msg');
+      if (pack.allowsExtraLines) {
+        badge.textContent = 'Habilitado (3� a 5�)';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        lockMsg.className = 'mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium';
+        lockMsg.innerHTML = `<strong>Pack ampliable:</strong> Puedes a�adir hasta 3 l�neas adicionales (3�, 4� y 5�) a <strong>+${fmt(applyTax(line7Base))} CON ${shortTax}</strong> c/u.`;
+      } else {
+        badge.textContent = 'Bloqueado en Pack 1 L�nea';
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+        lockMsg.className = 'mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium';
+        lockMsg.innerHTML = '<strong>Oferta cerrada:</strong> El pack <em>Fibra 1GB + 1 L�nea Ilimitada</em> NO permite a�adir l�neas adicionales (ni 2�, 3�, 4� o 5�). Cambia a <strong>Fibra 1GB + 2 L�neas Ilimitadas</strong> para habilitarlas.';
+      }
+
+      [0, 1, 2, 3].forEach(n => {
+        const btn = document.getElementById('btn-extra-' + n);
+        btn.disabled = !pack.allowsExtraLines && n > 0;
+        if (state.extraLines === n) {
+          btn.className = 'adamo-btn-active py-2.5 rounded-xl border text-xs sm:text-sm font-extrabold transition';
+        } else if (btn.disabled) {
+          btn.className = 'py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs sm:text-sm font-bold cursor-not-allowed';
+        } else {
+          btn.className = 'py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-adamo-purple text-xs sm:text-sm font-extrabold transition';
+        }
+      });
+
+      // Estilos TV
+      ['none', 'basica', 'max'].forEach(id => {
+        const el = document.getElementById('tv-' + id);
+        el.className =
+          (state.tv === id ? 'adamo-card-active ' : 'border-slate-200 hover:border-adamo-purple/50 bg-white ') +
+          'text-left p-4 rounded-2xl border-2 transition';
+      });
+
+      // C�lculos del resumen con retracci�n de base (IVA 21%) y rec�lculo din�mico (IVA 21% o IGIC 7%)
+      const baseM1 = toBase(pack.m1IVA);
+      const baseM2 = toBase(pack.m2IVA);
+      let m1Tax = applyTax(baseM1);
+      let m2Tax = applyTax(baseM2);
+      const items = [];
+
+      items.push({
+        label: pack.name,
+        m1: fmt(applyTax(baseM1)),
+        sub: `${fmt(baseM1)} s/imp. %u2022 2.�+: ${fmt(applyTax(baseM2))}`
+      });
+
+      if (state.extraLines > 0) {
+        const extraBase = toBase(state.extraLines * 7.00);
+        const extraTax = applyTax(extraBase);
+        m1Tax += extraTax;
+        m2Tax += extraTax;
+        items.push({ label: `${state.extraLines}� L�nea(s) adicional(es) (3�-5�)`, m1: '+' + fmt(extraTax), sub: `+${fmt(extraBase)} sin imp. / mes` });
+      }
+      if (fijo) {
+        const fijoBase = toBase(7.00);
+        const fijoTax = applyTax(fijoBase);
+        m1Tax += fijoTax;
+        m2Tax += fijoTax;
+        items.push({ label: 'Opci�n de L�nea Fija', m1: '+' + fmt(fijoTax), sub: `+${fmt(fijoBase)} sin imp. / mes` });
+      }
+      if (instExtra) {
+        const instTax = applyTax(instBase);
+        m1Tax += instTax;
+        items.push({ label: 'Cuota instalaci�n extra (solo 1er mes)', m1: '+' + fmt(instTax), sub: `+${fmt(instBase)} sin imp.` });
+      }
+      const tv = TV_OPTIONS[state.tv];
+      if (tv.priceIVA > 0) {
+        const tvBase = toBase(tv.priceIVA);
+        const tvTax = applyTax(tvBase);
+        const tvM1 = (state.tv === 'max' && tvPromo) ? 0 : tvTax;
+        m1Tax += tvM1;
+        m2Tax += tvTax;
+        items.push({ label: tv.label, m1: tvM1 === 0 ? '0,00 %u20AC (Promo)' : '+' + fmt(tvM1), sub: `2.�+: +${fmt(tvTax)} (${fmt(tvBase)} s/imp.)` });
+      }
+
+      document.getElementById('summary-pack-name').textContent = pack.name;
+      document.getElementById('summary-list').innerHTML = items.map(i => `
+        <li class="flex items-start justify-between gap-3">
+          <span class="text-slate-700 font-medium leading-snug">${i.label}</span>
+          <div class="text-right shrink-0">
+            <div class="font-extrabold text-adamo-purpleDark">${i.m1}</div>
+            <div class="text-[10px] text-slate-400 font-medium">${i.sub}</div>
+          </div>
+        </li>
+      `).join('');
+
+      document.getElementById('total-m1-iva').textContent = fmt(m1Tax);
+      document.getElementById('total-m1-sin').textContent = fmt(m1Tax / rate);
+      document.getElementById('total-m2-iva').textContent = fmt(m2Tax);
+      document.getElementById('total-m2-sin').textContent = fmt(m2Tax / rate);
+    }
+
+    function copyWhatsApp() {
+      const pack = PACKS[state.pack];
+      const tv = TV_OPTIONS[state.tv];
+      const taxLabel = getTaxLabel(false);
+      const m1Tax = document.getElementById('total-m1-iva').textContent;
+      const m1Sin = document.getElementById('total-m1-sin').textContent;
+      const m2Tax = document.getElementById('total-m2-iva').textContent;
+      const m2Sin = document.getElementById('total-m2-sin').textContent;
+
+      let msg = `%u26A1 *OFERTA ADAMO - COTIZACI�N (${taxLabel})*\n%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501\n%uD83D%uDCE6 *Pack:* ${pack.name}\n`;
+      if (state.extraLines > 0) msg += `%uD83D%uDCF1 *L�neas adicionales (3�-5�):* +${state.extraLines}\n`;
+      if (document.getElementById('chk-fijo').checked) msg += `%u260E%uFE0F *L�nea fija:* +${fmt(applyTax(toBase(7)))} ${taxLabel}\n`;
+      if (tv.priceIVA > 0) msg += `%uD83D%uDCFA *TV:* ${tv.label}\n`;
+      msg += `%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501%u2501\n%uD83D%uDCB0 *1er mes (${taxLabel}):* ${m1Tax}/mes _(Sin imp.: ${m1Sin}/mes)_\n%uD83D%uDCC5 *2.� mes+ (${taxLabel}):* ${m2Tax}/mes _(Sin imp.: ${m2Sin}/mes)_`;
+
+      const ta = document.createElement('textarea');
+      ta.value = msg;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`�Presupuesto (${taxLabel}) copiado!`);
+      } catch (e) {
+        showToast('No se pudo copiar autom�ticamente');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-in');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    document.addEventListener('DOMContentLoaded', updateUI);
+  </script>
+</body>
+</html>
